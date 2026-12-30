@@ -240,6 +240,7 @@ body.atwork:has(.putp) #stick{display:block!important;visibility:visible!importa
 #jobp.drvp{width:100%;max-width:none;background:none;box-shadow:none;padding:0 16px calc(16px + var(--sb));touch-action:none;user-select:none;-webkit-user-select:none}#jobp .drv{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}#jobp .dv1{display:flex;gap:12px;flex:none}#jobp .dv2{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}#jobp .hld{width:92px;height:92px;border-radius:50%;justify-content:center;font-size:22px;padding:0;background:rgba(255,240,244,.92);touch-action:none;-webkit-touch-callout:none}#jobp .hld.gas{background:#e0567f;color:#fff;width:108px;height:108px}#jobp .hld.on{filter:brightness(.85)}#jobp .drvp button{min-height:46px}
 @media (max-width:700px){#jobp .drv{flex-wrap:wrap}#jobp .dv2{order:-1;width:100%}#jobp .hld{width:76px;height:76px;font-size:18px}#jobp .hld.gas{width:88px;height:88px}}
 #phone .pci .pcp{width:100%;aspect-ratio:1;border-radius:14px;background-image:url(t/pcall.jpg?v=1);background-size:1000% auto}
+#svT{width:100%;box-sizing:border-box;border-radius:14px;border:2px solid #e9a9bb;background:#fff6f3;color:#4a2030;font:14px/1.4 ui-monospace,Menlo,monospace;padding:12px;margin:10px 0 14px;resize:none;user-select:text;-webkit-user-select:text}
 
 </style></head>
 <body>
@@ -248,7 +249,7 @@ body.atwork:has(.putp) #stick{display:block!important;visibility:visible!importa
  <div class="art" id="art"></div><div class="shade"></div>
  <div class="mbox">
   <h1>besties</h1><p class="sub">Three good days, and then all the others</p>
-  <nav><button id="bCont" hidden>Continue<small id="contAt"></small></button><button id="bNew">New game</button><button id="bChap">Days</button><button id="bAlb">Photo album</button><button id="bSet">Settings</button><button id="bRep">Ideas and bugs</button><button id="bCred">Credits</button></nav>
+  <nav><button id="bCont" hidden>Continue<small id="contAt"></small></button><button id="bNew">New game</button><button id="bChap">Days</button><button id="bSave">My save</button><button id="bAlb">Photo album</button><button id="bSet">Settings</button><button id="bRep">Ideas and bugs</button><button id="bCred">Credits</button></nav>
   <p class="foot">A Farewell Games story</p>
  </div>
 </main>
@@ -3199,6 +3200,25 @@ const LOOPI={files:new Map,at:0,order:null,
   V.addEventListener('timeupdate',()=>{if(!drag&&V.duration)R.value=V.currentTime/V.duration*1000});V.addEventListener('ended',()=>s.classList.add('paused'));R.oninput=()=>{drag=true;if(V.duration)V.currentTime=R.value/1000*V.duration};R.onchange=()=>{drag=false};
   const dev=$('phone');q('.fs').onclick=()=>{const b=dev.classList.toggle('big');q('.fs').textContent=b?'Small':'Big'};q('.wi .bk').onclick=()=>this.longs();this.talk(q('.wc'),v);
   SOCIAL.stop=()=>{dev.classList.remove('big');T.end();this.clear();this.hush(false)};T.load(v,s)}};
+
+</script>
+<script>
+// ======== saves.js ========
+// ================= YOUR CHATS ARE KEPT, AND YOUR GAME CAN MOVE HOUSE =================
+'use strict';
+// everything you and your friends say to each other is part of your saved game
+{let early={};Object.defineProperty(G,'chats',{configurable:true,get(){return G.save?G.save.chats||(G.save.chats=early):early},set(v){if(G.save)G.save.chats=v;else early=v}});
+ const n0=newSave;newSave=function(who){const o=G.save,s=n0(who);if(o){if(o.msgs&&o.who===who)s.msgs=o.msgs;if(o.chats)s.chats=o.chats}return s};
+ const c0=chapterSave;chapterSave=function(id){const o=G.save,s=c0(id);if(o&&s!==o)for(const k of['msgs','chats'])if(o[k])s[k]=o[k];return s};
+ let was='';setInterval(()=>{if(!G.save||G.mode!=='play'||AUTO.on)return;let n='';for(const k in G.save.chats||{}){const L=G.save.chats[k];if(!Array.isArray(L))continue;if(L.length>80)L.splice(0,L.length-80);const e=L[L.length-1];n+=k+L.length+(e?e[1]:'')}if(n!==was){const first=was==='';was=n;if(!first||n)store()}},2500)}
+const MYSAVE={
+ async pack(){const ph=JSON.parse(JSON.stringify(PH));if(JSON.stringify(ph).length>400000){ph.posts=[];ph.pic=''}const t=JSON.stringify({besties:1,save:G.save,set:G.set,ph}),b=new TextEncoder().encode(t);let z=b,k='0';if(typeof CompressionStream!=='undefined'){try{z=new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer());k='1'}catch(e){z=b}}let s='';for(let i=0;i<z.length;i+=8192)s+=String.fromCharCode(...z.subarray(i,i+8192));return'BESTIES'+k+'-'+btoa(s)+'-END'},
+ async open_(t){const m=/BESTIES([01])-([A-Za-z0-9+/=\s]+)-END/.exec(t);if(!m)throw Error('short');const s=atob(m[2].replace(/\s/g,'')),b=Uint8Array.from(s,c=>c.charCodeAt(0));const j=m[1]==='1'?await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).text():new TextDecoder().decode(b),d=JSON.parse(j);if(!d||d.besties!==1||!d.save||d.save.v!==1||!NAMES.includes(d.save.who)||!d.save.cp||!CH[d.save.cp.area]&&d.save.cp.area!=='select')throw Error('bad');return d},
+ menu(){const s=G.save;UI.sheet(`<h2>My save</h2><p>Your game is saved on this website, in this browser. To play somewhere else, copy your save here and paste it there.</p><p>It takes your chats, money, pets, house, clothes and days. Your photo album stays here.</p><div class="btns"><button class="main" id="svC" ${s?'':'disabled'}>Copy my save</button><button class="alt" id="svP">Bring a save here</button></div><button class="alt" id="svX" style="margin-top:14px">Close</button>`,'',e=>{e.querySelector('#svC').onclick=()=>this.copy();e.querySelector('#svP').onclick=()=>this.paste();e.querySelector('#svX').onclick=()=>UI.closeSheet()})},
+ async copy(){const t=await this.pack();UI.sheet(`<h2>Copy my save</h2><p id="svM" role="status">Press the button, then open Besties in the other place, tap My save, and paste it.</p><textarea id="svT" readonly rows="5" aria-label="Your save"></textarea><div class="btns"><button class="main" id="svC">Copy it</button><button class="alt" id="svX">Done</button></div>`,'',e=>{const T=e.querySelector('#svT'),M=e.querySelector('#svM');T.value=t;for(const v of['keydown','keyup'])T.addEventListener(v,q=>q.stopPropagation());e.querySelector('#svC').onclick=async()=>{let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(q){T.focus();T.setSelectionRange(0,t.length);try{ok=document.execCommand('copy')}catch(w){}}M.textContent=ok?'Copied! Now open Besties in the other place, tap My save, then “Bring a save here”.':'Your iPad didn’t let me copy it. Press and hold the box, tap Select All, then Copy.'};e.querySelector('#svX').onclick=()=>UI.closeSheet()})},
+ paste(){UI.sheet(`<h2>Bring a save here</h2><p id="svM" role="status">${G.save?'Paste your save in the box. It replaces the game that is here now.':'Paste your save in the box.'}</p><textarea id="svT" rows="5" aria-label="Paste your save" placeholder="Press and hold here, then tap Paste" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea><div class="btns"><button class="main" id="svG">Use this save</button><button class="alt" id="svX">Not now</button></div>`,'',e=>{const T=e.querySelector('#svT'),M=e.querySelector('#svM');for(const v of['keydown','keyup'])T.addEventListener(v,q=>q.stopPropagation());e.querySelector('#svX').onclick=()=>this.menu();e.querySelector('#svG').onclick=async()=>{let d;try{d=await this.open_(T.value)}catch(q){M.textContent=T.value.trim()?'That isn’t the whole save. Copy it again and paste all of it.':'The box is empty. Press and hold it, then tap Paste.';return}
+   G.save=d.save;G.fresh=false;if(d.set&&typeof d.set==='object')for(const k in d.set)if(k in G.set&&typeof d.set[k]===typeof G.set[k])G.set[k]=d.set[k];if(d.ph&&typeof d.ph==='object'){Object.assign(PH,d.ph);phSave()}store(true);storeSet();UI.closeSheet();UI.menu();A.init&&A.init();A.play('good');const L=life();UI.sheet(`<h2>Welcome back!</h2><p>${esc(d.save.who)}, day ${+d.save.day||1}. You have ${jd(+d.save.money||0)}${L.dogs.length?' and '+L.dogs.map(x=>esc(x.n)).join(', '):''}.</p><p>Your besties remember your chats.</p><button class="main">Yay!</button>`,'',q=>{q.querySelector('.main').onclick=()=>UI.closeSheet()})}})}};
+$('bSave').onclick=()=>MYSAVE.menu();
 
 </script>
 <script>
