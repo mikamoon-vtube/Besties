@@ -299,6 +299,7 @@ body.atwork:has(.putp) #stick{display:block!important;visibility:visible!importa
 #phone .mtc{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:min(100%,52vh);flex:none}#phone .mtc button{aspect-ratio:3/4;min-height:0;padding:0;border-radius:12px;background:#e8554e;overflow:hidden}#phone .mtc span{visibility:hidden;display:grid;place-items:center;width:100%;height:100%;font-size:40px;color:#e0407e}#phone .mtc img{width:100%;height:100%;object-fit:cover;display:block}#phone .mtc .up{background:#fff}#phone .mtc .up span{visibility:visible}#phone .mtc .ok{outline:3px solid #5cb870}
 #phone .ckg{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;width:min(100%,46vh);background:#eac3d6;border-radius:16px;padding:7px;flex:none}#phone .ckg div{aspect-ratio:1;border-radius:11px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#4a2030}#phone .ckg b{font-size:12.5px;line-height:1.1;padding:0 2px}#phone .ckg small{font-size:12px;opacity:.8}#phone .sapp .arr .go{font-size:14px}
 #phone .ppd.flp{max-height:29vh}
+#kMic,#heard{display:none!important}
 
 #lgF label{display:block;margin:10px 0 5px;font-weight:600}#lgF input{width:100%;box-sizing:border-box;min-height:50px;border-radius:14px;border:2px solid #e9a9bb;background:#fff6f3;color:#4a2030;font:18px system-ui,sans-serif;padding:0 14px;user-select:text;-webkit-user-select:text}
 
@@ -2652,8 +2653,9 @@ const SHOUT=[
 const VOICE={on:false,rec:null,text:'',timer:0,busy:false,next:null,talking:0,last:'',
  can(){return !!(window.SpeechRecognition||window.webkitSpeechRecognition)},
  toggle(){this.on?this.stop():this.start()},
+ off:true, // the Mic button is put away; set this to false and delete the last line of style.css to bring it back
  start(){
-  A.init();if(!this.can())return this.cannot();
+  if(this.off)return;A.init();if(!this.can())return this.cannot();
   store(true);this.on=true;this.heard=false;this.fails=0;this.draw();this.listen(true);
  },
  stop(){this.on=false;clearTimeout(this.timer);this.text='';this.next=null;try{this.rec&&this.rec.abort()}catch(e){}this.rec=null;this.draw()},
@@ -5475,6 +5477,6 @@ const EXTRA_SAID=null;G.ready=true; // every script is in place, the game may ru
 
 <script>
 // A small button shows up when a newer version is online. Nothing is lost: the save stays on this device.
-{const V='01011626',look=()=>fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():V).then(v=>{v=v.trim();if(v&&v!==V&&/^\d+$/.test(v)&&!document.getElementById('newv')){const b=document.createElement('button');b.id='newv';b.type='button';b.textContent='New version is ready! Tap here';b.style.cssText='position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%);z-index:99999;padding:14px 22px;min-height:48px;border:0;border-radius:26px;background:#d9487a;color:#fff;font:700 17px system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.35)';b.onclick=()=>{try{store()}catch(e){}const u=new URL(location.href);u.searchParams.set('u',v);location.replace(u.href)};document.body.append(b)}}).catch(()=>{});setTimeout(look,4000);setInterval(look,120000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)look()})}
+{const V='01011633',look=()=>fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():V).then(v=>{v=v.trim();if(v&&v!==V&&/^\d+$/.test(v)&&!document.getElementById('newv')){const b=document.createElement('button');b.id='newv';b.type='button';b.textContent='New version is ready! Tap here';b.style.cssText='position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%);z-index:99999;padding:14px 22px;min-height:48px;border:0;border-radius:26px;background:#d9487a;color:#fff;font:700 17px system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.35)';b.onclick=()=>{try{store()}catch(e){}const u=new URL(location.href);u.searchParams.set('u',v);location.replace(u.href)};document.body.append(b)}}).catch(()=>{});setTimeout(look,4000);setInterval(look,120000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)look()})}
 </script>
 </body></html>
