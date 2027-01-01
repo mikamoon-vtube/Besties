@@ -2290,23 +2290,25 @@ else{loadSaves();E.quality=G.set.quality;A.vol=G.set.vol;A.voices=G.set.voices;U
 // Some days a phone is buzzing somewhere in the house. Every Farewell Games game is on it, and they really play.
 'use strict';
 const APPS=[
- {id:'life',name:'My Little Life',k:'scary'},
  {id:'dream',name:'DREΛM',k:'scary'},
- {id:'side',name:'My Little Side',k:'story'},
- {id:'house',name:'The House That Watches',k:'scary'},
- {id:'kitchen',name:'Cute Comfy Kitchen',k:'food'},
- {id:'mukbang',name:'Comfy Mukbang',k:'food'},
- {id:'micraft',name:'MICRAFT',k:'build'},
- {id:'mimiland',name:'Mimiland',k:'cute'},
- {id:'dressup',name:'K-pop dress up',k:'cute'},
+ {id:'berry',name:'Strawberry Rain',k:'mini'},
+ {id:'dash',name:'Puppy Dash',k:'mini'},
+ {id:'swap',name:'Candy Swap',k:'mini'},
+ {id:'golf',name:'Bestie Golf',k:'mini'},
+ {id:'pizza',name:'Pizza Party',k:'food'},
+ {id:'maze',name:'Duckling Maze',k:'cute'},
+ {id:'song',name:'Star Song',k:'song'},
+ {id:'who',name:'Who Said It?',k:'mini'},
  {id:'bubbles',name:'Bestie Bubbles',k:'cute'},
  {id:'stack',name:'Cake Stack',k:'food'},
- {id:'kevin',name:'Kevin’s Big Day',k:'cute'}];
+ {id:'kevin',name:'Kevin’s Big Day',k:'mini'}];
 const AFTER={scary:[['Lumi','Was that the scary one? I watched through my fingers.'],['Rina','I would’ve finished that in five minutes. With the lights on.'],['Nori','I screamed and I wasn’t even playing.']],
  story:[['Sena','That one has a nice sound. And then a strange sound.'],['Kira','The girl in that game is so pretty. I want her hair.']],
  food:[['Nori','You can’t show me that much food and then hang up.'],['Lumi','Can we make that one for real?']],
  build:[['Rina','Did you build us a castle? Is mine the tallest?'],['Elara','Everything’s pink. I approve.']],
- cute:[['Kira','That outfit! Screenshot it! Did you screenshot it?'],['Lumi','So cute! My turn next!']]};
+ mini:[['Rina','What was your score? Tell me. I need to beat it.'],['Lumi','Can I have a turn? I’ll give it back! Probably!'],['Nori','I got a high score once. By accident. I was asleep on it.']],
+ song:[['Sena','…I heard you humming it. You’re in tune.'],['Kira','Was I good in it? I was good in it, right?']],
+ cute:[['Kira','That was adorable. I was watching over your shoulder!'],['Lumi','So cute! My turn next!']]};
 // places a phone gets left behind: [x, y, z, turn, where]
 const LEFT=[[3.42,.409,2.46,.4,'on the coffee table'],[5.68,.502,-4.18,1.2,'by your bed'],[8.12,.927,1.95,-.5,'on the kitchen island'],[4.62,.857,-.15,1.4,'in the hallway'],[7.98,.757,-6.10,.2,'on your desk'],[7.42,.742,9.72,-.8,'in the garden']];
 const PHONE={game:null,handle:null,
@@ -5478,6 +5480,6 @@ const EXTRA_SAID=null;G.ready=true; // every script is in place, the game may ru
 
 <script>
 // A small button shows up when a newer version is online. Nothing is lost: the save stays on this device.
-{const V='01011636',look=()=>fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():V).then(v=>{v=v.trim();if(v&&v!==V&&/^\d+$/.test(v)&&!document.getElementById('newv')){const b=document.createElement('button');b.id='newv';b.type='button';b.textContent='New version is ready! Tap here';b.style.cssText='position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%);z-index:99999;padding:14px 22px;min-height:48px;border:0;border-radius:26px;background:#d9487a;color:#fff;font:700 17px system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.35)';b.onclick=()=>{try{store()}catch(e){}const u=new URL(location.href);u.searchParams.set('u',v);location.replace(u.href)};document.body.append(b)}}).catch(()=>{});setTimeout(look,4000);setInterval(look,120000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)look()})}
+{const V='01011654',look=()=>fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():V).then(v=>{v=v.trim();if(v&&v!==V&&/^\d+$/.test(v)&&!document.getElementById('newv')){const b=document.createElement('button');b.id='newv';b.type='button';b.textContent='New version is ready! Tap here';b.style.cssText='position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%);z-index:99999;padding:14px 22px;min-height:48px;border:0;border-radius:26px;background:#d9487a;color:#fff;font:700 17px system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.35)';b.onclick=()=>{try{store()}catch(e){}const u=new URL(location.href);u.searchParams.set('u',v);location.replace(u.href)};document.body.append(b)}}).catch(()=>{});setTimeout(look,4000);setInterval(look,120000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)look()})}
 </script>
 </body></html>
