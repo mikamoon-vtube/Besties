@@ -5474,12 +5474,32 @@ SMART.load();SMART.use();
 <script>
 // ======== last.js ========
 'use strict';
-const EXTRA_SAID=null;G.ready=true; // every script is in place, the game may run
+const EXTRA_SAID=null;
+// ================= TYPING ON AN IPAD =================
+// The keyboard used to push the whole page up, and the page sometimes stayed there: half white. It also rebuilt the 3D picture at every step of the way.
+// Now the page never moves. What you type in slides up by itself, the 3D picture keeps its size, and everything is put back when the keyboard goes.
+const KEYB={on:false,el:null,box:null,w:0,h:0,T:[],
+ text:e=>!!e&&(e.tagName==='TEXTAREA'||e.tagName==='INPUT'&&!/^(range|checkbox|radio|button|submit|file|color)$/.test(e.type)),
+ touch:()=>matchMedia('(pointer:coarse)').matches,
+ open(e){this.T.forEach(clearTimeout);this.T=[];if(!this.touch())return;if(!this.on){this.on=true;this.w=innerWidth;this.h=innerHeight;const c=G.cv;if(c){c.style.width=this.w+'px';c.style.height=this.h+'px'}}this.el=e;this.lift();this.T.push(setTimeout(()=>this.lift(),420),setTimeout(()=>this.lift(),900))},
+ // how much of the page the keyboard leaves free
+ free(){const v=window.visualViewport,now=Math.min(innerHeight,v?v.height+v.offsetTop:1e5);return now<this.h-90?now:this.h*(this.w>this.h?.45:.56)},
+ lift(){const e=this.el;if(!e||!e.isConnected)return;const b=e.closest('#phone,#panel,#irlp')||null;if(this.box&&this.box!==b)this.box.style.translate=this.box.style.boxShadow='';this.box=b;if(!b)return;const was=parseFloat((b.style.translate||'0 0').split(' ')[1])||0,bot=e.getBoundingClientRect().bottom-was,up=Math.max(0,bot+14-this.free());b.style.transition='translate .22s ease-out';b.style.translate=up>4?`0 ${-Math.round(up)}px`:'';b.style.boxShadow=up>4?'0 70vh 0 0 #20101a':''},
+ back(){if(this.box)this.box.style.translate=this.box.style.boxShadow='';this.box=this.el=null;const fix=()=>{if(KEYB.text(document.activeElement))return;scrollTo(0,0);document.documentElement.scrollTop=document.body.scrollTop=0;if(window!==top)try{document.documentElement.scrollIntoView({block:'nearest',inline:'nearest'})}catch(e){}};
+  const done=()=>{if(KEYB.text(document.activeElement)||!this.on)return;this.on=false;const c=G.cv;if(c){c.style.width=c.style.height='';c.style.opacity='.999';requestAnimationFrame(()=>requestAnimationFrame(()=>{c.style.opacity=''}))}};
+  fix();for(const t of[80,320,700,1300])this.T.push(setTimeout(()=>{fix();if(t>=320&&innerHeight>=this.h-20||t===1300)done()},t))}};
+document.addEventListener('focusin',e=>{if(KEYB.text(e.target))KEYB.open(e.target)});
+document.addEventListener('focusout',e=>{if(!KEYB.text(e.target))return;setTimeout(()=>{if(!KEYB.text(document.activeElement))KEYB.back()},60)});
+// the first tap on a box gives it the keyboard without letting the iPad scroll the page to it
+{let x=0,y=0;document.addEventListener('touchstart',e=>{const t=e.touches[0];if(t){x=t.clientX;y=t.clientY}},{passive:true,capture:true});document.addEventListener('touchend',e=>{const i=e.target.closest&&e.target.closest('input,textarea'),t=e.changedTouches[0];if(!i||!KEYB.text(i)||i===document.activeElement||i.disabled||Math.hypot(t.clientX-x,t.clientY-y)>12)return;e.preventDefault();i.focus({preventScroll:true})},{passive:false,capture:true})}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!KEYB.text(document.activeElement))setTimeout(()=>KEYB.back(),120)});addEventListener('pageshow',()=>KEYB.back());
+{const r0=E.resize;E.resize=function(){if(KEYB.on&&this.fb)return;return r0.call(this)}}
+G.ready=true; // every script is in place, the game may run
 
 </script>
 
 <script>
 // A small button shows up when a newer version is online. Nothing is lost: the save stays on this device.
-{const V='01011654',look=()=>fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():V).then(v=>{v=v.trim();if(v&&v!==V&&/^\d+$/.test(v)&&!document.getElementById('newv')){const b=document.createElement('button');b.id='newv';b.type='button';b.textContent='New version is ready! Tap here';b.style.cssText='position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%);z-index:99999;padding:14px 22px;min-height:48px;border:0;border-radius:26px;background:#d9487a;color:#fff;font:700 17px system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.35)';b.onclick=()=>{try{store()}catch(e){}const u=new URL(location.href);u.searchParams.set('u',v);location.replace(u.href)};document.body.append(b)}}).catch(()=>{});setTimeout(look,4000);setInterval(look,120000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)look()})}
+{const V='01011718',look=()=>fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():V).then(v=>{v=v.trim();if(v&&v!==V&&/^\d+$/.test(v)&&!document.getElementById('newv')){const b=document.createElement('button');b.id='newv';b.type='button';b.textContent='New version is ready! Tap here';b.style.cssText='position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%);z-index:99999;padding:14px 22px;min-height:48px;border:0;border-radius:26px;background:#d9487a;color:#fff;font:700 17px system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.35)';b.onclick=()=>{try{store()}catch(e){}const u=new URL(location.href);u.searchParams.set('u',v);location.replace(u.href)};document.body.append(b)}}).catch(()=>{});setTimeout(look,4000);setInterval(look,120000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)look()})}
 </script>
 </body></html>
