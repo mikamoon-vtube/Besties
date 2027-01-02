@@ -304,6 +304,16 @@ body.atwork:has(.putp) #stick{display:block!important;visibility:visible!importa
 
 #lgF label{display:block;margin:10px 0 5px;font-weight:600}#lgF input{width:100%;box-sizing:border-box;min-height:50px;border-radius:14px;border:2px solid #e9a9bb;background:#fff6f3;color:#4a2030;font:18px system-ui,sans-serif;padding:0 14px;user-select:text;-webkit-user-select:text}
 
+/* subtitles, chat lines, buttons and messages each get their own place */
+@media(min-width:561px){#sub:not(.vo):not(.voice):not(.dream){bottom:max(14%,calc(76px + var(--sb)))}
+.kb #act{bottom:max(26%,calc(14% + 104px))}
+body:not(.typing) #hud:has(#act.on) #feed{bottom:calc(max(26%,14% + 104px) + 76px)}
+body:not(.kb) #hud:has(#act.on) #sub:not(.vo):not(.voice):not(.dream){bottom:max(14%,calc(148px + var(--sb)))}
+body:not(.kb):not(.typing) #hud:has(#act.on) #feed{bottom:max(14%,calc(148px + var(--sb)))}
+body:not(.kb):not(.typing) #hud:has(#act.on):has(#sub.on) #feed{bottom:calc(max(14%,148px + var(--sb)) + 84px)}}
+@media(max-width:560px){#hud:has(#act.on) #sub:not(.vo):not(.voice):not(.dream){bottom:calc(310px + var(--sb))}body:not(.typing) #hud:has(#act.on) #feed{bottom:calc(310px + var(--sb))}body:not(.typing) #hud:has(#act.on):has(#sub.on) #feed,body:not(.typing) #hud:has(#sub.on) #feed{bottom:calc(410px + var(--sb))}}
+@media(max-height:430px){body:not(.typing) #hud:has(#sub.on) #feed{visibility:hidden}}
+@media(max-width:1280px){#hud:has(#obj:not(:empty)) #toast:not(.red){left:calc(min(360px,48vw) + 34px + var(--sl));right:max(18px,var(--sr));top:calc(96px + var(--st));width:auto;transform:none}}
 </style></head>
 <body>
 <canvas id="cv"></canvas>
@@ -838,9 +848,9 @@ const $=id=>document.getElementById(id),rnd=(a=1,b)=>b===undefined?Math.random()
 // The six friends. top = the exact colour saved in the owner's VRM file; hair/eyes/height are "story" touches that can be switched off in Settings.
 const CAST={
  Elara:{top:[.98,.12,.62,1],hair:[.216,.095,.048,1],eye:[.27,.12,.058,1],h:1.02,about:'Calm and dependable. She keeps everyone together.'},
- Nori:{top:[.96,.30,.57,1],hair:[.075,.040,.030,1],eye:[.16,.20,.09,1],h:.97,about:'Never stops joking, even when she is scared.'},
+ Nori:{top:[.96,.30,.57,1],hair:[.075,.040,.030,1],eye:[.16,.20,.09,1],h:.97,about:'Never stops joking. Best friends with an ant called Kevin.'},
  Sena:{top:[.42,.88,.62,1],hair:[.030,.030,.040,1],eye:[.10,.22,.26,1],h:1.0,about:'Quiet. Notices the things nobody else does.'},
- Lumi:{top:[.82,.035,.055,1],hair:[.55,.33,.15,1],eye:[.12,.17,.33,1],h:.95,about:'Gentle and easily frightened. Holds hands in the dark.'},
+ Lumi:{top:[.82,.035,.055,1],hair:[.55,.33,.15,1],eye:[.12,.17,.33,1],h:.95,about:'Gentle and sweet. Dreams about strawberries that can talk.'},
  Rina:{top:[.42,.12,.68,1],hair:[.20,.040,.030,1],eye:[.30,.10,.05,1],h:1.045,about:'Bold and impatient. Always walks in front.'},
  Kira:{top:[.98,.78,.06,1],hair:[.115,.075,.115,1],eye:[.20,.09,.22,1],h:.985,about:'Curious about everything. Her camera is always ready.'}};
 const NAMES=Object.keys(CAST);
@@ -909,6 +919,8 @@ class Friend{
  remove(){if(this.it)this.it.on=false;const i=G.friends.indexOf(this);if(i>=0)G.friends.splice(i,1);const k=G.S.actors.indexOf(this.a);if(k>=0)G.S.actors.splice(k,1);this.a.free();this.alive=false}
  step(dt){const a=this.a,P=G.P,N=G.nav;let tgt=null,sp=0;const beast=G.beasts.find(b=>b.on&&near(b.a.pos,b.st==='chase'?16:9,a.pos)&&(b.st==='chase'||N.los(b.a.pos,a.pos)));if(beast&&!this.brave){this.fear=2.5}this.fear=Math.max(0,this.fear-dt);
   if(this.mode==='follow'){const n=G.friends.filter(f=>f.mode==='follow').indexOf(this),back=P.yaw,ang=[2.5,-2.5,2.95,-2.0,2.0][n%5],R=1.5+(n%3)*.45;const wx=P.pos[0]-Math.sin(back+ang)*R,wz=P.pos[2]-Math.cos(back+ang)*R;tgt=N.ok(wx,wz)&&N.los(P.pos,[wx,0,wz])?[wx,0,wz]:[...P.pos];const d=V3.dist2d(tgt,a.pos);if(this.chatting||(V3.dist2d(P.pos,a.pos)<1.15&&d<2.4)||(P.runV<.15&&V3.dist2d(P.pos,a.pos)<2.8&&!G.beasts.some(b=>b.on)))tgt=null;else if(d<.55&&!this.v)tgt=null;else sp=d>5||P.runV>3?4.75:d>2.2?2.7:1.7;if(d<.35)tgt=null;
+   // too close and in the way of the view: she steps to your side. Looking straight at her means you want to talk, so then she stays.
+   {const px=a.pos[0]-P.pos[0],pz=a.pos[2]-P.pos[2],pd=Math.hypot(px,pz),o=angd(P.yaw,Math.atan2(-px,-pz)),free=!P.third&&!this.chatting&&!P.frozen&&!P.seat&&!this.pose&&!UI.open;this.crowd=free&&pd<1.3&&Math.abs(o)>.25&&Math.abs(o)<1.25?(this.crowd||0)+dt:0;if(this.crowd>.5)this.aside=1.6;if(this.aside>0){this.aside-=dt;const y=P.yaw+(o<0?-1:1)*2,q=[P.pos[0]-Math.sin(y)*1.7,0,P.pos[2]-Math.cos(y)*1.7];if(free&&N.ok(q[0],q[2])&&N.los(a.pos,q)&&V3.dist2d(q,a.pos)>.3){tgt=q;sp=1.7}else this.aside=0}}
    if(V3.dist2d(P.pos,a.pos)>(G.area.leash||24)&&!this.isFalse){const b=N.snap(P.pos[0]+Math.sin(P.yaw)*5,P.pos[2]+Math.cos(P.yaw)*5);if(!N.los(P.pos,b)||V3.dist2d(b,P.pos)>3.5)a.pos=[...b]}}
   else if(this.mode==='goto'){tgt=this.goal;sp=this.run?(this.runV||4.9):1.75;if(V3.dist2d(tgt,a.pos)<.45){tgt=null;this.mode='stay';const t=this.then;this.then=null;t&&t()}}
   let mx=0,mz=0;if(tgt){this.pt-=dt;const direct=N.wide([a.pos[0],a.pos[2]],[tgt[0],tgt[2]]);if(direct)this.path=[[tgt[0],tgt[2]]];else if(this.pt<=0||!this.path){this.pt=.7+rnd(.4);this.path=N.path(a.pos,tgt)}const q=this.path&&this.path[0];if(q){let dx=q[0]-a.pos[0],dz=q[1]-a.pos[2],d=Math.hypot(dx,dz);if(d<.35&&this.path.length>1)this.path.shift();if(d>1e-3){mx=dx/d;mz=dz/d}}else sp=0}else sp=0;
@@ -1109,7 +1121,7 @@ const WANT={Elara:['juice',[['You','Elara, what do you want?'],['Elara','Orange 
  Lumi:['choc',[['You','Lumi, what do you want?'],['Lumi','Could I have some chocolate? If that’s not too much.',{face:'happy'}]],'You remembered! Do you want half?'],
  Rina:['spicy',[['You','Rina, what do you want?'],['Rina','Spicy crisps. The spicier, the better. I’m not scared of a crisp.',{face:'happy'}]],'These aren’t even spicy. …Okay, water. Water!'],
  Kira:['cherry',[['You','Kira, what do you want?'],['Kira','Cherry soda! It’s so red, it’ll look amazing in the pictures.',{face:'happy'}]],'Nobody drink anything until I get a picture!']};
-function cashier(){const m=[43.35,0,-11.95];const a=new Actor(G.rigs.friends,{name:'Angela',pos:m,yaw:PI,seed:4.4,scale:1.03,colors:{top:[.86,.84,.80,1],bottom:[.55,.75,.62,1],hair1:[.42,.20,.26,1],hair2:[.42,.20,.26,1],hairback:[.42,.20,.26,1],iris:[.30,.13,.22,1]}});a.pos[1]=G.nav.y(m[0],m[2])||0;a.face='calm';G.S.actors.push(a);G.extras.push({a,step(dt){const P=G.P,n=near(m,5.5);a.look=n?[P.pos[0],P.pos[1]+P.eye,P.pos[2]]:null;if(n&&!this.hi){this.hi=1;a.set('wave');a.face='happy';this.t=2.2}if(this.t>0&&(this.t-=dt)<=0)a.set('idle');a.probe=lightAt(m[0],m[2]).map(v=>v*.8);a.update(dt)}});item({pos:[m[0],1.35,m[2]],r:2.8,low:.05,label:'Talk to Angela',cond:canTalk,fn:()=>talkTo('Angela',null,a)});return a}
+function cashier(){const m=[43.35,0,-11.95];const a=new Actor(G.rigs.friends,{name:'Angela',pos:m,yaw:PI,seed:4.4,scale:1.03,colors:{top:[.86,.84,.80,1],bottom:[.55,.75,.62,1],hair1:[.42,.20,.26,1],hair2:[.42,.20,.26,1],hairback:[.42,.20,.26,1],iris:[.30,.13,.22,1]}});a.pos[1]=G.nav.y(m[0],m[2])||0;a.face='calm';G.S.actors.push(a);G.extras.push({a,step(dt){const P=G.P,n=near(m,5.5);a.look=n?[P.pos[0],P.pos[1]+P.eye,P.pos[2]]:null;if(n&&!this.hi){this.hi=1;a.set('wave');a.face='happy';this.t=2.2}if(this.t>0&&(this.t-=dt)<=0)a.set('idle');a.probe=lightAt(m[0],m[2]).map(v=>v*.8);a.update(dt)}});const till=()=>G.shop&&G.shop.till&&G.shop.till.cond()?G.shop.till:null;item({pos:[m[0],1.35,m[2]],r:2.8,low:.05,label:()=>till()?till().label():'Talk to Angela',cond:()=>till()?true:canTalk(),fn:()=>till()?till().fn():talkTo('Angela',null,a)});return a}
 async function shopping(){const c=G.cashier,A_={actor:c,face:'happy'},on=[],bk={},asked=new Set,L=party();let sold=false,own=false;const n=k=>bk[k]||0,price=k=>GOODS[k][1],total=()=>Math.round(Object.keys(bk).reduce((t,k)=>t+n(k)*price(k),0)*100)/100;
  // what the friends still need, and what is only for you
  const needs=()=>['drinks',...L.map(f=>WANT[f][0])],missing=()=>needs().filter(k=>!n(k)),mine=()=>Object.keys(bk).flatMap(k=>Array(Math.max(0,n(k)-(needs().includes(k)?1:0))).fill(k)),low=k=>GOODS[k][0][0].toLowerCase()+GOODS[k][0].slice(1);
@@ -1124,7 +1136,7 @@ async function shopping(){const c=G.cashier,A_={actor:c,face:'happy'},on=[],bk={
  for(const[k,kind,pos,col,sc]of[['crisps','crispbag',[36.75,1.10,-15.26],null,1.15],['spicy','crispbag',[37.35,1.10,-15.26],[.85,.07,.04,1],1.15],['cookies','crispbag',[37.95,1.10,-15.26],[.42,.22,.10,1],1.1],['mint','chocbar',[40.35,1.06,-15.26],[.25,.75,.55,1],1.2],['choc','chocbar',[40.95,1.06,-15.26],null,1.2],['gummy','crispbag',[41.55,1.10,-15.26],[.95,.35,.60,1],1.0],['crackers','crispbag',[37.4,1.10,-13.16],[.95,.72,.12,1],1.1],['juice','carton',[37.15,1.265,-19.18],[1,.45,.05,1],1.15]]){const p=prop(kind,pos,{color:col||undefined,scale:sc,shadow:false});grab(k,pos,[p],1.7)}
  for(const[k,x]of[['cherry',35.4],['lime',36.45],['lemon',37.75]])grab(k,[x,1.27,-19.3],[],1.7);grab('apple',[42.42,1.06,-12.55],[],1.7);
  G.shop={need:missing,asked,mine};upd();
- await new Promise((res,rej)=>{const id=G.run;G.wait.push({f:()=>sold,res,rej,id});item({pos:mpos('till'),r:2.3,label:()=>missing().length?'Talk to Angela':'Give Angela your things',cond:()=>!sold,fn:async()=>{
+ await new Promise((res,rej)=>{const id=G.run;G.wait.push({f:()=>sold,res,rej,id});G.shop.till=item({pos:mpos('till'),r:2.3,label:()=>missing().length?'Talk to Angela':'Give Angela your things',cond:()=>!sold,fn:async()=>{
   if(asked.size<L.length){await say('Angela','Hi, welcome in! Did you ask everyone what they want?',A_);return}
   if(missing().length){await say('Angela','Take your time. I think there’s still something on your list.',A_);return}
   if(!mine().length&&!own){own=true;await say('Angela','And what about you? You should get yourself something too.',A_);return}
@@ -1280,7 +1292,7 @@ AREAS.sat={title:'Saturday',sub:'No plans. The best kind of day.',level:'town',s
   const home=door('hd8',{id:'home',kind:'doorHome',w:1,first:()=>{}});home.it.fn=async()=>thought('Later. It’s way too nice outside.');const HD={};for(let i=1;i<8;i++){HD[i]=door('hd'+i,{kind:['doorBlue','doorGreenH','doorDark'][i%3],w:1,first:d=>thought(d.say)});HD[i].say='Nobody’s home. Everyone’s outside, obviously.'}for(const n in HOUSE)if(n!==You())HD[HOUSE[n]].it.label=n+'’s house';HD[6].it.label='Angela’s house';mailboxes();door('shopDoor',{kind:'doorShop',w:1.2});G.cashier=cashier();
   const SW=[35,37].map(x=>{const p=prop('swing',[x,.5,20]);return p});home.it.label='Your house';home.it.pos=[-14,1.3,11.1];home.it.r=2.6;
   if(step<1){if(G.save.free&&G.save.bank===undefined)G.save.bank=G.save.money;G.save.money=10;Object.keys(GOODS).forEach(take);guide(mpos('shopDoor').map((v,i)=>i===1?2.6:i===0?v+.6:v),'Corner store');obj('');await wait(1.4);
-   await chat([['Nori','She lives! Ladies, she’s awake!',{face:'happy',do:'cheer'}],['Rina','It’s nearly noon. I’ve already been up for five hours. I’ve done laps.',{face:'happy'}],['Lumi','Good morning! Did you sleep well?',{face:'happy',do:'wave'}],['Kira','Wait, before I forget. Here, take my little camera. I’ve got the big one.',{face:'happy'}]]);UI.toast('Kira lent you her camera. Press Photo any time');await wait(.6);
+   await chat([[You()==='Nori'?'Kira':'Nori','She lives! Ladies, she’s awake!',{face:'happy',do:'cheer'}],['Rina','It’s nearly noon. I’ve already been up for five hours. I’ve done laps.',{face:'happy'}],['Lumi','Good morning! Did you sleep well?',{face:'happy',do:'wave'}],['Kira','Wait, before I forget. Here, take my little camera. I’ve got the big one.',{face:'happy'}]]);UI.toast('Kira lent you her camera. Press Photo any time');await wait(.6);
    await chat([['Kira','Just point it at people. We’ll do the rest.',{face:'happy',do:'photo'}],['Elara','So here’s the plan. Snacks first, then a picnic in the park.',{face:'happy'}],['Nori','And then?'],['Elara','And then nothing. That’s the plan.',{face:'happy',do:'laugh'}]]);
    const w=await choose('',['Best plan ever','What about after nothing?','I’m so hungry']);await chat(w===0?[['Elara','Thank you. I worked on it for weeks.',{face:'happy'}]]:w===1?[['Sena','Then more nothing. But with cake.',{face:'happy'}]]:[['Lumi','Me too! I dreamed about strawberries. Actual strawberries. They could talk.',{face:'happy'}]]);
    obj('Walk to the corner store together');
@@ -5713,6 +5725,6 @@ G.ready=true; // every script is in place, the game may run
 
 <script>
 // A small button shows up when a newer version is online. Nothing is lost: the save stays on this device.
-{const V='01011901',look=()=>fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():V).then(v=>{v=v.trim();if(v&&v!==V&&/^\d+$/.test(v)&&!document.getElementById('newv')){const b=document.createElement('button');b.id='newv';b.type='button';b.textContent='New version is ready! Tap here';b.style.cssText='position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%);z-index:99999;padding:14px 22px;min-height:48px;border:0;border-radius:26px;background:#d9487a;color:#fff;font:700 17px system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.35)';b.onclick=()=>{try{store()}catch(e){}const u=new URL(location.href);u.searchParams.set('u',v);location.replace(u.href)};document.body.append(b)}}).catch(()=>{});setTimeout(look,4000);setInterval(look,120000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)look()})}
+{const V='01021555',look=()=>fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():V).then(v=>{v=v.trim();if(v&&v!==V&&/^\d+$/.test(v)&&!document.getElementById('newv')){const b=document.createElement('button');b.id='newv';b.type='button';b.textContent='New version is ready! Tap here';b.style.cssText='position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%);z-index:99999;padding:14px 22px;min-height:48px;border:0;border-radius:26px;background:#d9487a;color:#fff;font:700 17px system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.35)';b.onclick=()=>{try{store()}catch(e){}const u=new URL(location.href);u.searchParams.set('u',v);location.replace(u.href)};document.body.append(b)}}).catch(()=>{});setTimeout(look,4000);setInterval(look,120000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)look()})}
 </script>
 </body></html>
